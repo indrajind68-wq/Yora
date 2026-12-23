@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -56,7 +56,7 @@ import UserLayout from './components/UserLayout';
 import SharedLayout from './components/SharedLayout';
 
 function SEOUpdater() {
-  const location = window.location;
+  const location = useLocation();
   React.useEffect(() => {
     const path = location.pathname;
     let title = 'MyCarePe | Trust Infrastructure & Instant Payment Recovery';
