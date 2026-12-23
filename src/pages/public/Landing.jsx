@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Navbar from '../../components/Navbar';
-import api from '../../utils/api';
+import { listAvailableProfessionals } from '../../services/firestoreService';
 
 const Landing = () => {
   const navigate = useNavigate();
@@ -37,9 +37,8 @@ const Landing = () => {
   useEffect(() => {
     const fetchProfessionals = async () => {
       try {
-        const res = await api.get('/professionals');
-        const fetched = res.data?.professionals || res.data?.data || (Array.isArray(res.data) ? res.data : []);
-        const filtered = fetched.filter(p => !['lawyer', 'ca', 'financial_planner'].includes(p.profession));
+        const fetched = await listAvailableProfessionals();
+        const filtered = (fetched || []).filter(p => !['lawyer', 'ca', 'financial_planner'].includes(p.profession));
         setProfessionals(filtered.slice(0, 6));
       } catch (err) {
         console.error('Failed to fetch professionals:', err);

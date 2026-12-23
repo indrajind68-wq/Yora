@@ -1,23 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, Loader2, Video, MessageSquare, Phone } from 'lucide-react';
-import api from '../../utils/api';
+import { useAuth } from '../../context/AuthContext';
+import { listProfessionalBookings } from '../../services/firestoreService';
 import BrandLogo from '../../components/BrandLogo';
 
 const ProfessionalBookings = () => {
+  const { user, authReady } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!authReady || !user?.uid) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     const loadBookings = async () => {
       try {
-        const { data } = await api.get('/bookings/professional');
-        if (active && Array.isArray(data?.bookings)) {
-          setBookings(data.bookings);
+        const rows = await listProfessionalBookings(user.uid);
+        if (active && Array.isArray(rows)) {
+          setBookings(rows);
         }
       } catch {
-        // Keep page resilient when backend API is offline
+        // Error logged by handleFirestoreError
       } finally {
         if (active) setLoading(false);
       }
@@ -26,7 +32,7 @@ const ProfessionalBookings = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authReady, user?.uid]);
 
   const getJoinRoute = (booking) => {
     if (booking.serviceType === 'messaging') {

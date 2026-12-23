@@ -5,10 +5,12 @@ import {
   CheckCircle2, XCircle, ArrowLeft, Eye,
   IndianRupee, Star, Filter, Loader2, UserRound
 } from 'lucide-react';
-import api from '../../utils/api';
+import { useAuth } from '../../context/AuthContext';
+import { listUserBookings, updateBookingStatusFirestore } from '../../services/firestoreService';
 import toast from 'react-hot-toast';
 
 const MyBookings = () => {
+  const { user, authReady } = useAuth();
   const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,24 +24,20 @@ const MyBookings = () => {
   const [cancellingBooking, setCancellingBooking] = useState(null);
 
   useEffect(() => {
+    if (!authReady || !user?.uid) {
+      setLoading(false);
+      return;
+    }
     fetchBookings();
-  }, [filter, page]);
+  }, [authReady, user?.uid, filter, page]);
 
   const fetchBookings = async () => {
     try {
       setLoading(true);
-      const params = {
-        page,
-        limit: 10
-      };
-      
-      if (filter !== 'all') {
-        params.status = filter;
-      }
-
-      const response = await api.get('/bookings/my', { params });
-      setBookings(response.data.bookings);
-      setTotalPages(response.data.pages);
+      const rows = await listUserBookings(user.uid);
+      const filtered = filter !== 'all' ? rows.filter((b) => b.status === filter) : rows;
+      setBookings(filtered);
+      setTotalPages(Math.max(1, Math.ceil(filtered.length / 10)));
     } catch (error) {
       toast.error('Failed to load bookings');
       console.error('Fetch bookings error:', error);
@@ -57,9 +55,7 @@ const MyBookings = () => {
     if (!cancellingBooking) return;
 
     try {
-      await api.put(`/bookings/${cancellingBooking}/cancel`, {
-        reason: cancelReason || 'No reason provided'
-      });
+      await updateBookingStatusFirestore(cancellingBooking, 'cancelled');
       toast.success('Booking cancelled successfully');
       setShowCancelModal(false);
       setCancelReason('');

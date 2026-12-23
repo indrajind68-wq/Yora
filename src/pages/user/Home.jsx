@@ -6,7 +6,11 @@ import {
   ArrowRight, UserRound, Star, Clock, Plus
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../utils/api';
+import {
+  listAvailableProfessionals,
+  listUserBookings,
+  listUserTrustAgreements,
+} from '../../services/firestoreService';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination, Navigation } from 'swiper/modules';
 import 'swiper/css';
@@ -14,7 +18,7 @@ import 'swiper/css/pagination';
 import 'swiper/css/navigation';
 
 const Home = () => {
-  const { user } = useAuth();
+  const { user, authReady } = useAuth();
   const navigate = useNavigate();
   const [greeting, setGreeting] = useState('');
   
@@ -31,33 +35,34 @@ const Home = () => {
     if (hour < 12) setGreeting('Good morning');
     else if (hour < 17) setGreeting('Good afternoon');
     else setGreeting('Good evening');
-
-    fetchData();
   }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+    fetchData();
+  }, [authReady, user?.uid]);
 
   const fetchData = async () => {
     try {
       setLoadingPros(true);
-      const [prosRes, bookRes, wallRes, agrRes] = await Promise.allSettled([
-        api.get('/professionals'),
-        api.get('/bookings/my'),
-        api.get('/wallet'),
-        api.get('/agreements')
+      const [prosRes, bookRes, agrRes] = await Promise.allSettled([
+        listAvailableProfessionals(),
+        user?.uid ? listUserBookings(user.uid) : Promise.resolve([]),
+        user?.uid ? listUserTrustAgreements(user.uid) : Promise.resolve([]),
       ]);
 
-      if (prosRes.status === 'fulfilled' && prosRes.value.data) {
-        const allPros = prosRes.value.data.professionals || [];
-        const filteredPros = allPros.filter(p => !['lawyer', 'ca', 'financial_planner'].includes(p.profession));
+      if (prosRes.status === 'fulfilled' && Array.isArray(prosRes.value)) {
+        const filteredPros = prosRes.value.filter(p => !['lawyer', 'ca', 'financial_planner'].includes(p.profession));
         setProfessionals(filteredPros.slice(0, 4));
       }
-      if (bookRes.status === 'fulfilled' && bookRes.value.data) {
-        setBookings(bookRes.value.data.bookings || []);
+      if (bookRes.status === 'fulfilled' && Array.isArray(bookRes.value)) {
+        setBookings(bookRes.value);
       }
-      if (wallRes.status === 'fulfilled' && wallRes.value.data) {
-        setWalletData(wallRes.value.data.wallet);
+      if (user?.wallet) {
+        setWalletData(user.wallet);
       }
-      if (agrRes.status === 'fulfilled' && agrRes.value.data) {
-        setAgreementsCount(agrRes.value.data.agreements?.length || 0);
+      if (agrRes.status === 'fulfilled' && Array.isArray(agrRes.value)) {
+        setAgreementsCount(agrRes.value.length);
       }
     } catch (error) {
       console.error('Error fetching home data', error);

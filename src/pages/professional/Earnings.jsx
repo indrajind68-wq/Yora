@@ -1,30 +1,40 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, TrendingUp, Loader2 } from 'lucide-react';
-import api from '../../utils/api';
+import { useAuth } from '../../context/AuthContext';
+import { listProfessionalBookings, listUserTransactions } from '../../services/firestoreService';
 import BrandLogo from '../../components/BrandLogo';
 
 const ProfessionalEarnings = () => {
+  const { user, authReady } = useAuth();
   const [earnings, setEarnings] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!authReady || !user?.uid) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     const loadEarnings = async () => {
       try {
-        const [overviewRes, txRes] = await Promise.all([
-          api.get('/professionals/earnings/overview'),
-          api.get('/professionals/earnings/transactions'),
+        const [bookings, txRows] = await Promise.all([
+          listProfessionalBookings(user.uid),
+          listUserTransactions(user.uid),
         ]);
         if (active) {
-          setEarnings(overviewRes?.data?.earnings || overviewRes?.data || null);
-          setTransactions(
-            Array.isArray(txRes?.data?.transactions) ? txRes.data.transactions : [],
-          );
+          const total = bookings
+            .filter((b) => b.status === 'completed')
+            .reduce((sum, b) => sum + Number(b.amount || 0), 0);
+          const pending = bookings
+            .filter((b) => b.status === 'confirmed' || b.status === 'pending')
+            .reduce((sum, b) => sum + Number(b.amount || 0), 0);
+          setEarnings({ total, available: total, pending });
+          setTransactions(Array.isArray(txRows) ? txRows : []);
         }
       } catch {
-        // Keep page resilient when backend API is offline
+        // Error logged by handleFirestoreError
       } finally {
         if (active) setLoading(false);
       }
@@ -33,7 +43,7 @@ const ProfessionalEarnings = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authReady, user?.uid]);
 
   return (
     <div className="page min-h-screen" style={{ background: 'var(--bg)' }}>

@@ -3,10 +3,16 @@ import {
   ShieldCheck, IndianRupee, Clock, CheckCircle2,
   AlertTriangle, FileText, Plus, X, Calendar, RefreshCw
 } from 'lucide-react';
-import api from '../../utils/api';
+import { useAuth } from '../../context/AuthContext';
+import {
+  createRecoveryCase,
+  listUserRecoveryCases,
+  updateRecoveryCaseStatus,
+} from '../../services/firestoreService';
 import toast from 'react-hot-toast';
 
 const VendorRecoveryDashboard = () => {
+  const { user, authReady } = useAuth();
   const [invoices, setInvoices] = useState([]);
   const [metrics, setMetrics] = useState({
     totalProtectedAmount: 0,
@@ -33,15 +39,36 @@ const VendorRecoveryDashboard = () => {
   });
 
   useEffect(() => {
+    if (!authReady || !user?.uid) {
+      setLoading(false);
+      return;
+    }
     fetchInvoices();
-  }, []);
+  }, [authReady, user?.uid]);
 
   const fetchInvoices = async () => {
     try {
       setLoading(true);
-      const res = await api.get('/recovery/invoices');
-      setInvoices(res.data.invoices || []);
-      setMetrics(res.data.metrics || {});
+      const rows = await listUserRecoveryCases(user.uid);
+      const mapped = (rows || []).map((r) => ({
+        ...r,
+        invoiceAmount: r.amount,
+        recoveryStatus: r.status === 'open' ? 'within_30_days' : r.status === 'in_review' ? 'recovery_active' : r.status === 'resolved' ? 'paid_collected' : 'stalling_escalated',
+      }));
+      setInvoices(mapped);
+      const totalProtectedAmount = mapped.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      const totalRecoveredAmount = mapped
+        .filter((r) => r.status === 'resolved')
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      const activeRows = mapped.filter((r) => r.status === 'open' || r.status === 'in_review');
+      setMetrics({
+        totalProtectedAmount,
+        activeRecoveryAmount: activeRows.reduce((sum, r) => sum + Number(r.amount || 0), 0),
+        totalRecoveredAmount,
+        activeRecoveryCount: activeRows.length,
+        stallingEscalatedCount: mapped.filter((r) => r.status === 'closed').length,
+        vendorSavedHours: mapped.length * 4,
+      });
     } catch (err) {
       console.error(err);
       toast.error('Failed to load recovery dashboard');
@@ -58,8 +85,14 @@ const VendorRecoveryDashboard = () => {
 
     setSubmitting(true);
     try {
-      const res = await api.post('/recovery/invoices', formData);
-      toast.success(res.data.message || 'Payment protected successfully!');
+      await createRecoveryCase({
+        clientName: formData.clientName,
+        invoiceNumber: formData.invoiceNumber,
+        amount: Number(formData.invoiceAmount),
+        dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+        notes: formData.clientCompany ? `Company: ${formData.clientCompany}` : '',
+      });
+      toast.success('Invoice recovery case saved to Firebase!');
       setShowModal(false);
       setFormData({
         clientName: '',
@@ -73,7 +106,7 @@ const VendorRecoveryDashboard = () => {
       fetchInvoices();
     } catch (err) {
       console.error(err);
-      toast.error(err.response?.data?.message || 'Failed to protect payment');
+      toast.error('Failed to save recovery case');
     } finally {
       setSubmitting(false);
     }
@@ -81,8 +114,8 @@ const VendorRecoveryDashboard = () => {
 
   const handleActivateRecovery = async (invoiceId) => {
     try {
-      const res = await api.post(`/recovery/invoices/${invoiceId}/activate`);
-      toast.success(res.data.message);
+      await updateRecoveryCaseStatus(invoiceId, 'in_review');
+      toast.success('Recovery status updated to In Review');
       fetchInvoices();
     } catch (err) {
       console.error(err);

@@ -4,7 +4,7 @@ import {
   Search, Stethoscope, Scale, Calculator, ChartNoAxesCombined, Laptop, 
   Video, Phone, MessageSquare, Star, Clock, BadgeCheck, ArrowLeft, Filter, UserRound 
 } from 'lucide-react';
-import api from '../../utils/api';
+import { listAvailableProfessionals } from '../../services/firestoreService';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 
@@ -47,9 +47,8 @@ const BrowseProfessionals = () => {
   const fetchProfessionals = async () => {
     setLoading(true);
     try {
-      const response = await api.get('/professionals');
-      const fetched = response.data.professionals || [];
-      const filteredPros = fetched.filter(p => !['lawyer', 'ca', 'financial_planner'].includes(p.profession));
+      const fetched = await listAvailableProfessionals();
+      const filteredPros = (fetched || []).filter(p => !['lawyer', 'ca', 'financial_planner'].includes(p.profession));
       setProfessionals(filteredPros);
     } catch (error) {
       toast.error('Failed to load professionals');

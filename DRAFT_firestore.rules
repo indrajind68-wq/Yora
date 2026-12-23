@@ -1,0 +1,326 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ── Shared Primitives ────────────────────────────────────────────────
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'indrajind68@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ── Entity Validation Blueprints ─────────────────────────────────────
+    function isValidUserData(data, uid) {
+      return data.keys().hasAll(['userId', 'name', 'role', 'walletBalance', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'name', 'role', 'walletBalance', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.userId is string && data.userId == uid && isValidId(data.userId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.role is string && data.role in ['user', 'professional']
+        && (data.walletBalance is int || data.walletBalance is float) && data.walletBalance >= 0
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateInfoData(data, uid) {
+      return data.keys().hasAll(['userId', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'email', 'phone', 'updatedAt'])
+        && data.userId is string && data.userId == uid && isValidId(data.userId)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProfessionalData(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'profession', 'pricePerSession', 'available', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'profession', 'specialization', 'experience',
+          'bio', 'pricePerSession', 'rating', 'available', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.profession is string && data.profession in ['doctor', 'lawyer', 'ca', 'financial_planner', 'freelancer', 'other']
+        && (!('specialization' in data) || (data.specialization is string && data.specialization.size() <= 120))
+        && (!('experience' in data) || ((data.experience is int || data.experience is float) && data.experience >= 0 && data.experience <= 80))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 1000))
+        && (data.pricePerSession is int || data.pricePerSession is float) && data.pricePerSession >= 0 && data.pricePerSession <= 1000000
+        && (!('rating' in data) || ((data.rating is int || data.rating is float) && data.rating >= 0 && data.rating <= 5))
+        && data.available is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBookingData(data) {
+      return data.keys().hasAll([
+          'userId', 'professionalId', 'professionalOwnerId', 'userName',
+          'professionalName', 'serviceType', 'scheduledDate', 'amount', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'professionalId', 'professionalOwnerId', 'userName',
+          'professionalName', 'serviceType', 'scheduledDate', 'amount', 'status',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && isValidId(data.userId)
+        && data.professionalId is string && isValidId(data.professionalId)
+        && data.professionalOwnerId is string && isValidId(data.professionalOwnerId)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120
+        && data.professionalName is string && data.professionalName.size() >= 1 && data.professionalName.size() <= 120
+        && data.serviceType is string && data.serviceType in ['videoCall', 'phoneCall', 'messaging']
+        && data.scheduledDate is string && data.scheduledDate.size() >= 1 && data.scheduledDate.size() <= 64
+        && (data.amount is int || data.amount is float) && data.amount >= 0 && data.amount <= 1000000
+        && data.status is string && data.status in ['pending', 'confirmed', 'completed', 'cancelled']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrustAgreementData(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'clientName', 'totalAmount', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'clientName', 'totalAmount', 'status', 'description', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && (data.totalAmount is int || data.totalAmount is float) && data.totalAmount >= 0 && data.totalAmount <= 100000000
+        && data.status is string && data.status in ['draft', 'sent', 'signed', 'completed', 'cancelled']
+        && (!('description' in data) || (data.description is string && data.description.size() <= 1500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecoveryCaseData(data) {
+      return data.keys().hasAll(['ownerId', 'clientName', 'invoiceNumber', 'amount', 'dueDate', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'clientName', 'invoiceNumber', 'amount', 'dueDate', 'status', 'notes', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && data.invoiceNumber is string && data.invoiceNumber.size() >= 1 && data.invoiceNumber.size() <= 64
+        && (data.amount is int || data.amount is float) && data.amount >= 0 && data.amount <= 100000000
+        && data.dueDate is string && data.dueDate.size() >= 1 && data.dueDate.size() <= 32
+        && data.status is string && data.status in ['open', 'in_review', 'resolved', 'closed']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransactionData(data) {
+      return data.keys().hasAll(['userId', 'type', 'amount', 'status', 'description', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'type', 'amount', 'status', 'description', 'createdAt'])
+        && data.userId is string && isValidId(data.userId)
+        && data.type is string && data.type in ['recharge', 'booking', 'earning', 'withdrawal', 'refund', 'commission']
+        && (data.amount is int || data.amount is float) && data.amount >= 0 && data.amount <= 10000000
+        && data.status is string && data.status in ['pending', 'success', 'failed']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
+    // ── /admins/{adminId} ────────────────────────────────────────────────
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // ── /test/connection (startup health check) ──────────────────────────
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // ── /users/{userId} (non-PII summary) ────────────────────────────────
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidUserData(incoming(), userId)
+        && incoming().walletBalance == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isValidUserData(incoming(), userId) && (
+        isAdmin() || (
+          isOwner(userId)
+          && incoming().userId == existing().userId
+          && incoming().role == existing().role
+          && incoming().walletBalance == existing().walletBalance
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'photoURL', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // PII isolation subcollection
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'info' && (isOwner(userId) || isAdmin());
+        allow list: if isAdmin();
+        allow create: if isVerified() && isValidId(userId) && docId == 'info' && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidPrivateInfoData(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(userId) && docId == 'info'
+          && isValidPrivateInfoData(incoming(), userId) && (
+            isAdmin() || (
+              isOwner(userId)
+              && incoming().userId == existing().userId
+              && incoming().updatedAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && docId == 'info' && isAdmin();
+      }
+    }
+
+    // ── /professionals/{professionalId} (public catalog) ─────────────────
+    match /professionals/{professionalId} {
+      allow get: if isValidId(professionalId);
+      allow list: if resource.data.available == true || isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isVerified() && isValidId(professionalId)
+        && isValidProfessionalData(incoming())
+        && (incoming().ownerId == request.auth.uid || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(professionalId) && isValidProfessionalData(incoming()) && (
+        isAdmin() || (
+          existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'profession', 'specialization', 'experience', 'bio', 'pricePerSession', 'available', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(professionalId) && (isAdmin() || (isVerified() && existing().ownerId == request.auth.uid));
+    }
+
+    // ── /bookings/{bookingId} ────────────────────────────────────────────
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        existing().professionalOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.professionalOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(bookingId)
+        && isValidBookingData(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/professionals/$(incoming().professionalId))
+        && get(/databases/$(database)/documents/professionals/$(incoming().professionalId)).data.ownerId == incoming().professionalOwnerId;
+      allow update: if isVerified() && isValidId(bookingId) && isValidBookingData(incoming()) && (
+        isAdmin() || (
+          existing().status in ['pending', 'confirmed']
+          && incoming().userId == existing().userId
+          && incoming().professionalId == existing().professionalId
+          && incoming().professionalOwnerId == existing().professionalOwnerId
+          && incoming().amount == existing().amount
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (existing().userId == request.auth.uid
+              && incoming().status == 'cancelled'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt'])) ||
+            (existing().professionalOwnerId == request.auth.uid
+              && incoming().status in ['confirmed', 'completed', 'cancelled']
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          )
+        )
+      );
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // ── /trustAgreements/{agreementId} ───────────────────────────────────
+    match /trustAgreements/{agreementId} {
+      allow get: if isValidId(agreementId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(agreementId)
+        && isValidTrustAgreementData(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'draft'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(agreementId) && isValidTrustAgreementData(incoming()) && (
+        isAdmin() || (
+          existing().ownerId == request.auth.uid
+          && existing().status in ['draft', 'sent', 'signed']
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'clientName', 'totalAmount', 'status', 'description', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(agreementId) && (isAdmin() || (isVerified() && existing().ownerId == request.auth.uid && existing().status == 'draft'));
+    }
+
+    // ── /recoveryCases/{caseId} ──────────────────────────────────────────
+    match /recoveryCases/{caseId} {
+      allow get: if isValidId(caseId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(caseId)
+        && isValidRecoveryCaseData(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(caseId) && isValidRecoveryCaseData(incoming()) && (
+        isAdmin() || (
+          existing().ownerId == request.auth.uid
+          && existing().status in ['open', 'in_review']
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'clientName', 'invoiceNumber', 'amount', 'dueDate', 'status', 'notes', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(caseId) && (isAdmin() || (isVerified() && existing().ownerId == request.auth.uid && existing().status == 'open'));
+    }
+
+    // ── /transactions/{transactionId} (immutable ledger) ─────────────────
+    match /transactions/{transactionId} {
+      allow get: if isValidId(transactionId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(transactionId) && isAdmin()
+        && isValidTransactionData(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(transactionId) && isAdmin();
+    }
+  }
+}

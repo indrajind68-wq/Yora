@@ -10,23 +10,27 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../utils/api';
+import { listUserBookings } from '../../services/firestoreService';
 
 const UserDashboard = () => {
-  const { user } = useAuth();
+  const { user, authReady } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!authReady || !user?.uid) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     const loadDashboard = async () => {
       try {
-        const { data } = await api.get('/bookings/my');
-        if (active && Array.isArray(data?.bookings)) {
-          setBookings(data.bookings);
+        const rows = await listUserBookings(user.uid);
+        if (active && Array.isArray(rows)) {
+          setBookings(rows);
         }
       } catch {
-        // Keep dashboard usable even when backend API is offline
+        // Error already logged by handleFirestoreError
       } finally {
         if (active) setLoading(false);
       }
@@ -35,7 +39,7 @@ const UserDashboard = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authReady, user?.uid]);
 
   const walletBalance = user?.wallet?.balance ?? 0;
   const upcomingCount = bookings.filter(

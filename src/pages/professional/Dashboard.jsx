@@ -2,22 +2,34 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, TrendingUp, UserCheck, LogOut, Loader2, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../utils/api';
+import { listProfessionalBookings } from '../../services/firestoreService';
 import BrandLogo from '../../components/BrandLogo';
 
 const ProfessionalDashboard = () => {
-  const { user, logout } = useAuth();
+  const { user, authReady, logout } = useAuth();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!authReady || !user?.uid) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     const loadStats = async () => {
       try {
-        const { data } = await api.get('/professionals/dashboard/stats');
-        if (active) setStats(data?.stats || data || null);
+        const bookings = await listProfessionalBookings(user.uid);
+        if (active) {
+          setStats({
+            totalBookings: bookings.length,
+            pendingBookings: bookings.filter((b) => b.status === 'pending').length,
+            totalEarnings: bookings
+              .filter((b) => b.status === 'completed')
+              .reduce((sum, b) => sum + Number(b.amount || 0), 0),
+          });
+        }
       } catch {
-        // Keep view resilient when API is offline
+        // Error logged by handleFirestoreError
       } finally {
         if (active) setLoading(false);
       }
@@ -26,7 +38,7 @@ const ProfessionalDashboard = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authReady, user?.uid]);
 
   const cards = [
     {

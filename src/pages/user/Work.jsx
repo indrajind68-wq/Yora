@@ -4,13 +4,24 @@ import {
   CheckCircle2, XCircle, Clock, Download, Trash2, RefreshCw, 
   Sparkles, Link2, IndianRupee, Calendar, User, ExternalLink
 } from 'lucide-react';
-import api from '../../utils/api';
+import { useAuth } from '../../context/AuthContext';
+import {
+  createTrustAgreement,
+  deleteTrustAgreement,
+  listUserTrustAgreements,
+  updateTrustAgreement,
+} from '../../services/firestoreService';
 import toast from 'react-hot-toast';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-const BACKEND_URL = API_BASE_URL.replace(/\/api\/?$/, '');
+const mapAgreement = (agr) => ({
+  ...agr,
+  client_name: agr.clientName || agr.client_name || '',
+  scope_text: agr.description || agr.scope_text || '',
+  total_amount: Number(agr.totalAmount ?? agr.total_amount ?? 0),
+});
 
 const Work = () => {
+  const { user, authReady } = useAuth();
   const [agreements, setAgreements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState('list'); // 'list', 'new', 'draft', 'detail'
@@ -35,14 +46,18 @@ const Work = () => {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
+    if (!authReady || !user?.uid) {
+      setLoading(false);
+      return;
+    }
     fetchAgreements();
-  }, [view]);
+  }, [authReady, user?.uid, view]);
 
   const fetchAgreements = async () => {
     try {
       setLoading(true);
-      const res = await api.get('/agreements');
-      setAgreements(res.data.agreements || []);
+      const rows = await listUserTrustAgreements(user.uid);
+      setAgreements((rows || []).map(mapAgreement));
     } catch (err) {
       console.error(err);
       toast.error('Failed to load agreements');
@@ -56,14 +71,21 @@ const Work = () => {
     if (!sentence || !clientName || !clientEmail) return toast.error('Sentence, Client Name, and Email are required');
     setGenerating(true);
     try {
-      const res = await api.post('/agreements/draft', { sentence, clientName, clientEmail });
-      setCurrentDraft(res.data.agreement);
-      setCurrentPhases(res.data.phases || []);
+      const amountMatch = sentence.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+      const parsedAmount = amountMatch ? Number(amountMatch[1]) : 0;
+      const created = await createTrustAgreement({
+        title: sentence.slice(0, 60) || 'Service Agreement',
+        clientName,
+        totalAmount: parsedAmount,
+        description: sentence,
+      });
+      setCurrentDraft(mapAgreement(created));
+      setCurrentPhases([]);
       setView('draft');
-      toast.success('Agreement drafted successfully');
+      toast.success('Agreement drafted and saved to Firebase!');
     } catch (err) {
       console.error(err);
-      toast.error(err.response?.data?.message || 'Failed to generate draft');
+      toast.error('Failed to generate draft');
     } finally {
       setGenerating(false);
     }
@@ -74,18 +96,15 @@ const Work = () => {
     if (!clientName || !clientEmail || !blankTitle) return toast.error('Client details and title are required');
     setGenerating(true);
     try {
-      // Create a draft manually
-      const res = await api.post('/agreements', {
+      const created = await createTrustAgreement({
         title: blankTitle,
-        client_name: clientName,
-        client_email: clientEmail,
-        scope_text: blankScope,
-        total_amount: blankAmount,
-        status: 'draft'
+        clientName,
+        totalAmount: Number(blankAmount) || 0,
+        description: blankScope,
       });
-      setCurrentDraft(res.data.agreement || res.data);
+      setCurrentDraft(mapAgreement(created));
       setCurrentPhases([]);
-      toast.success('Agreement created');
+      toast.success('Agreement saved to Firebase!');
       setView('detail');
     } catch (err) {
       console.error(err);
@@ -100,14 +119,11 @@ const Work = () => {
     if (!refinePrompt.trim()) return toast.error('Please enter a modification instruction');
     setRefining(true);
     try {
-      const res = await api.post('/agreements/refine', {
-        agreementId: currentDraft._id,
-        instruction: refinePrompt
-      });
-      setCurrentDraft(res.data.agreement);
-      setCurrentPhases(res.data.phases || []);
+      const updatedScope = `${currentDraft.scope_text || ''}\n\nUpdate: ${refinePrompt}`.trim();
+      await updateTrustAgreement(currentDraft._id, { description: updatedScope });
+      setCurrentDraft({ ...currentDraft, scope_text: updatedScope, description: updatedScope });
       setRefinePrompt('');
-      toast.success('Agreement terms refined!');
+      toast.success('Agreement terms updated!');
     } catch (err) {
       console.error(err);
       toast.error('Failed to refine agreement');
@@ -118,14 +134,11 @@ const Work = () => {
 
   const handleUpdateDraft = async () => {
     try {
-      const res = await api.patch(`/agreements/${currentDraft._id}`, {
+      await updateTrustAgreement(currentDraft._id, {
         title: currentDraft.title,
-        scope_text: currentDraft.scope_text,
-        total_amount: currentDraft.total_amount,
-        phases: currentPhases
+        description: currentDraft.scope_text,
+        totalAmount: currentDraft.total_amount,
       });
-      setCurrentDraft(res.data.agreement);
-      setCurrentPhases(res.data.phases || []);
       toast.success('Agreement updated');
     } catch (err) {
       console.error(err);
@@ -141,30 +154,28 @@ const Work = () => {
   const handleSendForSignature = async () => {
     setSending(true);
     try {
-      await handleUpdateDraft(); 
-      const res = await api.post(`/agreements/${currentDraft._id}/send`);
-      setCurrentDraft(res.data.agreement);
-      toast.success(res.data.message || 'Agreement sent for signature!');
+      await updateTrustAgreement(currentDraft._id, {
+        title: currentDraft.title,
+        description: currentDraft.scope_text,
+        totalAmount: currentDraft.total_amount,
+        status: 'sent',
+      });
+      setCurrentDraft({ ...currentDraft, status: 'sent' });
+      toast.success('Agreement marked as Sent!');
       setView('detail');
     } catch (err) {
       console.error(err);
-      toast.error(err.response?.data?.message || 'Failed to send for signature');
+      toast.error('Failed to send agreement');
     } finally {
       setSending(false);
     }
   };
 
-  const handleMarkPaid = async (phaseId) => {
+  const handleMarkPaid = async () => {
     try {
-      if (phaseId) {
-        await api.post(`/agreements/${currentDraft._id}/phases/${phaseId}/paid`);
-      } else {
-        await api.post(`/agreements/${currentDraft._id}/paid`);
-      }
-      toast.success('Marked as paid');
-      const res = await api.get(`/agreements/${currentDraft._id}`);
-      setCurrentDraft(res.data.agreement);
-      setCurrentPhases(res.data.phases || []);
+      await updateTrustAgreement(currentDraft._id, { status: 'completed' });
+      setCurrentDraft({ ...currentDraft, status: 'completed' });
+      toast.success('Agreement marked as completed');
     } catch (err) {
       console.error(err);
       toast.error('Failed to update status');
@@ -174,7 +185,7 @@ const Work = () => {
   const handleDelete = async () => {
     if (!window.confirm('Are you sure you want to delete this agreement?')) return;
     try {
-      await api.delete(`/agreements/${currentDraft._id}`);
+      await deleteTrustAgreement(currentDraft._id);
       toast.success('Agreement deleted');
       setView('list');
     } catch (err) {
@@ -184,23 +195,19 @@ const Work = () => {
   };
 
   const openDetails = async (id) => {
-    setView('detail');
-    setLoading(true);
-    try {
-      const res = await api.get(`/agreements/${id}`);
-      setCurrentDraft(res.data.agreement);
-      setCurrentPhases(res.data.phases || []);
-    } catch (err) {
-      console.error(err);
-      toast.error('Failed to load details');
-      setView('list');
-    } finally {
-      setLoading(false);
+    const found = agreements.find((a) => a._id === id);
+    if (found) {
+      setCurrentDraft(found);
+      setCurrentPhases([]);
+      setView('detail');
+      return;
     }
+    toast.error('Agreement not found');
+    setView('list');
   };
 
   const copyESignLink = (agreementId) => {
-    const link = `${window.location.origin}/trust/sign/${agreementId}`;
+    const link = `${window.location.origin}${window.location.pathname}#/trust/sign/${agreementId}`;
     navigator.clipboard.writeText(link);
     toast.success('Signing link copied to clipboard!');
   };
@@ -297,7 +304,7 @@ const Work = () => {
                             onClick={(e) => {
                               e.stopPropagation();
                               if(window.confirm('Are you sure you want to delete this agreement?')) {
-                                api.delete(`/agreements/${agr._id}`)
+                                deleteTrustAgreement(agr._id)
                                   .then(() => {
                                     toast.success('Agreement deleted');
                                     fetchAgreements();
@@ -698,14 +705,13 @@ const Work = () => {
                     )}
 
                     {currentDraft._id && (
-                      <a
-                        href={`${BACKEND_URL}/api/agreements/pdf/${currentDraft._id}?t=${Date.now()}`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
                         className="btn-secondary w-full py-3 text-sm font-medium flex items-center justify-center gap-2 mt-2"
                       >
-                        <Download size={16} /> Download PDF
-                      </a>
+                        <Download size={16} /> Print / Save PDF
+                      </button>
                     )}
                   </div>
                 </div>

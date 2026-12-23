@@ -3,6 +3,7 @@ import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'reac
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import ErrorBoundary from './components/ErrorBoundary';
 
 // Public Pages
 import Landing from './pages/public/Landing';
@@ -82,8 +83,9 @@ function SEOUpdater() {
 
 function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthProvider>
         <Router>
           <SEOUpdater />
           <div className="min-h-screen page transition-theme">
@@ -183,7 +185,8 @@ function App() {
           </div>
         </Router>
       </AuthProvider>
-    </ThemeProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 

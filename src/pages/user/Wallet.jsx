@@ -6,7 +6,7 @@ import {
   ArrowUpRight, ArrowDownLeft, XCircle, Clock,
   Building2, Smartphone, ArrowLeftRight, Star
 } from 'lucide-react';
-import api from '../../utils/api';
+import { listUserTransactions } from '../../services/firestoreService';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 
@@ -135,7 +135,7 @@ const TransactionCard = ({ tx }) => {
 
 const Wallet = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, authReady } = useAuth();
   const [balance, setBalance] = useState(user?.wallet?.balance || 0);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -147,37 +147,32 @@ const Wallet = () => {
   const [filter, setFilter] = useState('All'); // All, Credit, Debit, Pending
 
   useEffect(() => {
-    fetchBalance();
-    fetchTransactions();
-  }, [page, filter]);
+    setBalance(user?.wallet?.balance || 0);
+  }, [user?.wallet?.balance]);
 
-  const fetchBalance = async () => {
-    try {
-      const res = await api.get('/auth/me');
-      setBalance(res.data.user.wallet.balance);
-    } catch (error) {
-      console.error('Error fetching balance:', error);
+  useEffect(() => {
+    if (!authReady || !user?.uid) {
+      setLoading(false);
+      return;
     }
-  };
+    fetchTransactions();
+  }, [authReady, user?.uid, page, filter]);
 
   const fetchTransactions = async () => {
     try {
       setLoading(true);
-      const params = new URLSearchParams({ page, limit: 10 });
-      
-      // Adapt new filter UI to API parameters
+      const rows = await listUserTransactions(user.uid);
+      let filtered = rows || [];
       if (filter === 'Pending') {
-        params.append('status', 'pending');
+        filtered = filtered.filter((t) => t.status === 'pending');
       } else if (filter === 'Credit') {
-        params.append('type', 'credit'); // Using type parameter assuming backend supports it
+        filtered = filtered.filter((t) => ['recharge', 'earning', 'refund'].includes(t.type));
       } else if (filter === 'Debit') {
-        params.append('type', 'debit');
+        filtered = filtered.filter((t) => ['booking', 'withdrawal', 'commission'].includes(t.type));
       }
-
-      const res = await api.get(`/payments/transactions?${params}`);
-      setTransactions(res.data.transactions);
-      setTotalTransactions(res.data.total);
-      setTotalPages(res.data.pages || Math.ceil(res.data.total / 10));
+      setTransactions(filtered);
+      setTotalTransactions(filtered.length);
+      setTotalPages(Math.max(1, Math.ceil(filtered.length / 10)));
     } catch (error) {
       console.error('Error fetching transactions:', error);
       toast.error('Failed to load transaction history');
@@ -194,15 +189,7 @@ const Wallet = () => {
     }
     setAddingMoneyLoading(true);
     try {
-      const response = await api.post('/wallet/create-order', { amount: amt });
-      const { paymentUrl } = response.data;
-      if (!paymentUrl) {
-        toast.error('Payment URL not returned from server');
-        return;
-      }
-      window.location.href = paymentUrl;
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to initiate recharge');
+      toast.error('Online recharge requires the payment gateway backend to be connected.');
     } finally {
       setAddingMoneyLoading(false);
     }
