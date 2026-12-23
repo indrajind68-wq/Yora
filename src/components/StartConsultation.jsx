@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../../utils/api';
+import api from '../utils/api';
 import toast from 'react-hot-toast';
 import PropTypes from 'prop-types';
 import { Video, Phone, MessageSquare, Loader2 } from 'lucide-react';
@@ -136,7 +136,7 @@ const StartConsultation = ({ booking }) => {
                 )}
                 
                 {loading && isAvailable && (
-                  <Spinner className="animate-spin text-2xl mt-3 mx-auto" />
+                  <Loader2 className="animate-spin text-2xl mt-3 mx-auto" />
                 )}
               </div>
             </button>
