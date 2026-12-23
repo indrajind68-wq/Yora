@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/mycarepe-removebg-preview.png" />
+    <link rel="shortcut icon" type="image/png" href="/mycarepe-removebg-preview.png" />
+    <link rel="apple-touch-icon" href="/mycarepe-removebg-preview.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>MyCarePe | Trust Infrastructure & Instant Payment Recovery</title>
+    <meta
+      name="description"
+      content="MyCarePe is the leading trust infrastructure and milestone escrow platform for professional services, doctors, and consultants. Guaranteed payments, automated contracts, and fast dispute resolution."
+    />
+    <meta
+      name="keywords"
+      content="professional services, payment escrow, digital contracts, legal trust infrastructure, milestone payments, doctor consultations, freelance agreements, payment recovery"
+    />
+    <meta name="author" content="MyCarePe" />
+    <link rel="canonical" href="https://mycarepe.com/" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mycarepe.com/" />
+    <meta property="og:title" content="MyCarePe | Trust Infrastructure & Instant Payment Recovery" />
+    <meta
+      property="og:description"
+      content="Secure your consulting milestone payments, build verifiable trust scores, and access digital contracts with digital e-signatures."
+    />
+    <meta property="og:image" content="https://mycarepe.com/mycarepe-removebg-preview.png" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://mycarepe.com/" />
+    <meta property="twitter:title" content="MyCarePe | Trust Infrastructure & Instant Payment Recovery" />
+    <meta
+      property="twitter:description"
+      content="Secure your consulting milestone payments, build verifiable trust scores, and access digital contracts with digital e-signatures."
+    />
+    <meta property="twitter:image" content="https://mycarepe.com/mycarepe-removebg-preview.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Poppins:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg-primary: #0f172a;
+        --bg-darker: #090e1a;
+        --bg-card: rgba(30, 41, 59, 0.65);
+        --border-subtle: rgba(148, 163, 184, 0.16);
+        --border-glow: rgba(16, 185, 129, 0.35);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --emerald: #10b981;
+        --emerald-light: #34d399;
+        --gold: #f59e0b;
+        --gold-light: #fbbf24;
+        --indigo: #6366f1;
+        --danger: #ef4444;
+        --radius-lg: 20px;
+        --radius-md: 14px;
+        --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--bg-primary);
+        color: var(--text-main);
+        line-height: 1.6;
+        overflow-x: hidden;
+        background-image:
+          radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
+          radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 35%),
+          radial-gradient(circle at 50% 80%, rgba(99, 102, 241, 0.09) 0%, transparent 45%);
+      }
+
+      h1, h2, h3, .serif {
+        font-family: 'Playfair Display', serif;
+        letter-spacing: -0.02em;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        background: rgba(15, 23, 42, 0.82);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 76px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 1.35rem;
+      }
+
+      .brand-logo-wrap {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(245, 158, 11, 0.15));
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .brand-logo-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 4px;
+      }
+
+      .brand-text span {
+        color: var(--emerald-light);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .nav-links a {
+        font-size: 0.92rem;
+        color: var(--text-muted);
+        font-weight: 500;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover {
+        color: var(--text-main);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border-radius: 12px;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 0.92rem;
+        cursor: pointer;
+        border: none;
+        transition: all 0.25s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--emerald), #059669);
+        color: #032219;
+        box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(16, 185, 129, 0.45);
+      }
+
+      .btn-outline {
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-main);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+
+      .menu-toggle {
+        display: none;
+        background: transparent;
+        border: 1px solid var(--border-subtle);
+        color: var(--text-main);
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 1.2rem;
+        cursor: pointer;
+      }
+
+      .mobile-menu {
+        display: none;
+        flex-direction: column;
+        gap: 14px;
+        padding: 20px;
+        background: #0b1120;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .mobile-menu.open {
+        display: flex;
+      }
+
+      /* Hero Section */
+      .hero {
+        padding: 72px 0 64px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 48px;
+        align-items: center;
+      }
+
+      .pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 15px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.32);
+        color: var(--emerald-light);
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 22px;
+      }
+
+      .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--emerald-light);
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+      }
+
+      .hero h1 {
+        font-size: clamp(2.3rem, 4.8vw, 3.65rem);
+        line-height: 1.12;
+        font-weight: 800;
+        margin-bottom: 20px;
+      }
+
+      .gradient-text {
+        background: linear-gradient(135deg, #34d399 0%, #fbbf24 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .hero p {
+        color: var(--text-muted);
+        font-size: 1.06rem;
+        max-width: 570px;
+        margin-bottom: 30px;
+      }
+
+      .hero-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 32px;
+      }
+
+      .hero-trust-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .hero-trust-row span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .check-icon {
+        color: var(--emerald-light);
+        font-weight: 700;
+      }
+
+      /* Interactive Escrow Card */
+      .escrow-card {
+        background: linear-gradient(160deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+        border: 1px solid rgba(52, 211, 153, 0.28);
+        border-radius: 24px;
+        padding: 26px;
+        box-shadow: var(--shadow-xl), 0 0 40px rgba(16, 185, 129, 0.08);
+        position: relative;
+      }
+
+      .escrow-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border-subtle);
+        margin-bottom: 18px;
+      }
+
+      .escrow-id {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .escrow-title {
+        font-size: 1.08rem;
+        font-weight: 600;
+        margin-top: 3px;
+      }
+
+      .status-pill {
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.16);
+        color: var(--emerald-light);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+
+      .escrow-amount-box {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .amount-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .amount-val {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      .trust-score-badge {
+        text-align: right;
+      }
+
+      .score-num {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--gold-light);
+      }
+
+      .milestone-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .milestone-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 11px 14px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-subtle);
+        font-size: 0.86rem;
+      }
+
+      .milestone-item.done {
+        border-color: rgba(16, 185, 129, 0.35);
+        background: rgba(16, 185, 129, 0.07);
+      }
+
+      .demo-btn {
+        width: 100%;
+        padding: 13px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.92rem;
+        border: none;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--gold), #d97706);
+        color: #1c1002;
+        transition: all 0.2s;
+      }
+
+      .demo-btn:hover {
+        filter: brightness(1.08);
+      }
+
+      .demo-btn.released {
+        background: linear-gradient(135deg, var(--emerald), #059669);
+        color: #032219;
+      }
+
+      /* Stats Bar */
+      .stats-bar {
+        border-top: 1px solid var(--border-subtle);
+        border-bottom: 1px solid var(--border-subtle);
+        background: rgba(9, 14, 26, 0.55);
+        padding: 32px 0;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        text-align: center;
+      }
+
+      .stat-box h3 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--emerald-light);
+      }
+
+      .stat-box p {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      /* Sections */
+      section {
+        padding: 76px 0;
+      }
+
+      .section-head {
+        text-align: center;
+        max-width: 680px;
+        margin: 0 auto 48px;
+      }
+
+      .section-tag {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--gold-light);
+        margin-bottom: 10px;
+      }
+
+      .section-head h2 {
+        font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+        margin-bottom: 14px;
+      }
+
+      .section-head p {
+        color: var(--text-muted);
+        font-size: 0.98rem;
+      }
+
+      /* Features Grid */
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+
+      .feature-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        transition: transform 0.25s, border-color 0.25s;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--border-glow);
+      }
+
+      .icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-bottom: 18px;
+      }
+
+      .feature-card h3 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.12rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .feature-card p {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      /* Interactive Milestone Simulator + How It Works */
+      .how-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 36px;
+        align-items: start;
+      }
+
+      .steps-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .step-card {
+        display: flex;
+        gap: 18px;
+        padding: 22px;
+        border-radius: var(--radius-md);
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .step-num {
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--emerald), #059669);
+        color: #032219;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .step-card h4 {
+        font-size: 1.04rem;
+        margin-bottom: 6px;
+      }
+
+      .step-card p {
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      .calculator-box {
+        background: linear-gradient(165deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95));
+        border: 1px solid rgba(245, 158, 11, 0.28);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+      }
+
+      .calculator-box h3 {
+        font-size: 1.35rem;
+        margin-bottom: 8px;
+      }
+
+      .calc-sub {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+        margin-bottom: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.84rem;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border-subtle);
+        background: rgba(9, 14, 26, 0.75);
+        color: var(--text-main);
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+        outline: none;
+      }
+
+      .form-control:focus {
+        border-color: var(--emerald);
+      }
+
+      .calc-result {
+        background: rgba(16, 185, 129, 0.08);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        border-radius: 14px;
+        padding: 16px;
+        margin-top: 14px;
+      }
+
+      .calc-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        padding: 6px 0;
+        border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+      }
+
+      .calc-row:last-child {
+        border-bottom: none;
+        font-weight: 700;
+        color: var(--emerald-light);
+        padding-top: 10px;
+      }
+
+      /* Who It's For Tabs */
+      .audience-tabs {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+
+      .tab-btn {
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-muted);
+        font-family: 'Poppins', sans-serif;
+        font-weight: 500;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .tab-btn.active {
+        background: rgba(16, 185, 129, 0.16);
+        border-color: var(--emerald);
+        color: var(--emerald-light);
+      }
+
+      .tab-panel {
+        display: none;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+      }
+
+      .tab-panel.active {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 28px;
+        align-items: center;
+      }
+
+      .tab-panel h3 {
+        font-size: 1.6rem;
+        margin-bottom: 12px;
+      }
+
+      .tab-panel ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .tab-panel li {
+        font-size: 0.92rem;
+        color: var(--text-muted);
+      }
+
+      .tab-panel li strong {
+        color: var(--text-main);
+      }
+
+      .panel-highlight {
+        background: rgba(9, 14, 26, 0.7);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 22px;
+      }
+
+      /* FAQ */
+      .faq-wrap {
+        max-width: 820px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .faq-item {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+
+      .faq-q {
+        width: 100%;
+        padding: 18px 22px;
+        background: transparent;
+        border: none;
+        color: var(--text-main);
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.98rem;
+        font-weight: 600;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+      }
+
+      .faq-a {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        padding: 0 22px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .faq-item.open .faq-a {
+        max-height: 220px;
+        padding-bottom: 18px;
+      }
+
+      /* CTA Banner */
+      .cta-banner {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.12));
+        border: 1px solid rgba(52, 211, 153, 0.32);
+        border-radius: 24px;
+        padding: 48px 32px;
+        text-align: center;
+      }
+
+      .cta-banner h2 {
+        font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+        margin-bottom: 14px;
+      }
+
+      .cta-banner p {
+        color: var(--text-muted);
+        max-width: 600px;
+        margin: 0 auto 26px;
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-darker);
+        padding: 48px 0 28px;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 32px;
+        margin-bottom: 32px;
+      }
+
+      .footer-desc {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        margin-top: 12px;
+        max-width: 340px;
+      }
+
+      .footer-col h4 {
+        font-size: 0.95rem;
+        margin-bottom: 14px;
+      }
+
+      .footer-col a {
+        display: block;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+        margin-bottom: 8px;
+      }
+
+      .footer-col a:hover {
+        color: var(--emerald-light);
+      }
+
+      .footer-bottom {
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.78);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+        padding: 20px;
+      }
+
+      .modal-backdrop.show {
+        display: flex;
+      }
+
+      .modal-box {
+        background: #111827;
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        border-radius: 20px;
+        max-width: 460px;
+        width: 100%;
+        padding: 28px;
+        position: relative;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: rgba(255, 255, 255, 0.06);
+        border: none;
+        color: var(--text-main);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+
+      .success-msg {
+        display: none;
+        text-align: center;
+        padding: 20px 0;
+      }
+
+      /* Responsive */
+      @media (max-width: 960px) {
+        .hero-grid,
+        .how-grid,
+        .tab-panel.active,
+        .footer-grid {
+          grid-template-columns: 1fr;
+        }
+        .cards-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 680px) {
+        .nav-links,
+        .nav-actions {
+          display: none;
+        }
+        .menu-toggle {
+          display: inline-block;
+        }
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding: 44px 0 40px;
+        }
+        section {
+          padding: 52px 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a href="#" class="brand">
+          <div class="brand-logo-wrap">
+            <img
+              src="/mycarepe-removebg-preview.png"
+              alt="MyCarePe Logo"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg style="display:none; width:24px; height:24px; color:#34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div class="brand-text">MyCare<span>Pe</span></div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#professionals">For Professionals</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="btn btn-outline" onclick="openModal('Early Access Login')">Sign In</button>
+          <button class="btn btn-primary" onclick="openModal('Create Escrow Contract')">Get Protected</button>
+        </div>
+
+        <button class="menu-toggle" aria-label="Toggle Menu" onclick="toggleMobileMenu()">☰</button>
+      </div>
+
+      <div id="mobileMenu" class="mobile-menu">
+        <a href="#features" onclick="toggleMobileMenu()">Features</a>
+        <a href="#how-it-works" onclick="toggleMobileMenu()">How It Works</a>
+        <a href="#professionals" onclick="toggleMobileMenu()">For Professionals</a>
+        <a href="#faq" onclick="toggleMobileMenu()">FAQ</a>
+        <button class="btn btn-primary" onclick="toggleMobileMenu(); openModal('Create Escrow Contract')">Get Protected</button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill-badge">
+            <span class="pulse-dot"></span>
+            Trust Infrastructure for Professionals &amp; Doctors
+          </div>
+          <h1>
+            Guaranteed Payments.<br />
+            <span class="gradient-text">Zero Unpaid Invoices.</span>
+          </h1>
+          <p>
+            MyCarePe protects doctors, consultants, and service professionals with upfront
+            <strong>Milestone Escrow</strong>, legally binding <strong>Digital e-Contracts</strong>,
+            verifiable <strong>Trust Scores</strong>, and instant automated payment recovery.
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" onclick="openModal('Create Escrow Contract')">
+              Start Protected Milestone &rarr;
+            </button>
+            <a href="#how-it-works" class="btn btn-outline">Simulate Milestone Split</a>
+          </div>
+          <div class="hero-trust-row">
+            <span><span class="check-icon">✓</span> Legally Binding e-Signatures</span>
+            <span><span class="check-icon">✓</span> Pre-Funded Escrow Vault</span>
+            <span><span class="check-icon">✓</span> Fast Dispute Resolution</span>
+          </div>
+        </div>
+
+        <!-- Interactive Escrow Card -->
+        <div class="escrow-card">
+          <div class="escrow-header">
+            <div>
+              <div class="escrow-id">Contract #MCP-2026-8841</div>
+              <div class="escrow-title">Specialist Advisory &amp; Consultation</div>
+            </div>
+            <span id="escrowStatusPill" class="status-pill">🔒 Escrow Funded</span>
+          </div>
+
+          <div class="escrow-amount-box">
+            <div>
+              <div class="amount-label">Protected Contract Value</div>
+              <div class="amount-val">₹75,000</div>
+            </div>
+            <div class="trust-score-badge">
+              <div class="amount-label">Verifiable Trust Score</div>
+              <div class="score-num">98 / 100 ★</div>
+            </div>
+          </div>
+
+          <div class="milestone-list">
+            <div class="milestone-item done">
+              <span>1. Digital e-Contract Signed</span>
+              <span style="color: var(--emerald-light); font-weight: 600;">Verified ✓</span>
+            </div>
+            <div class="milestone-item done">
+              <span>2. Milestone 1 (50% Retainer)</span>
+              <span style="color: var(--emerald-light); font-weight: 600;">₹37,500 Released</span>
+            </div>
+            <div id="milestone3Row" class="milestone-item">
+              <span>3. Final Deliverable Milestone</span>
+              <span id="milestone3Status" style="color: var(--gold-light); font-weight: 600;">₹37,500 Locked</span>
+            </div>
+          </div>
+
+          <button id="demoReleaseBtn" class="demo-btn" onclick="simulateRelease()">
+            ⚡ Demo: Approve &amp; Instant Payout
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Credibility Stats -->
+    <div class="stats-bar">
+      <div class="container stats-grid">
+        <div class="stat-box">
+          <h3>100%</h3>
+          <p>Pre-Funded Milestone Security</p>
+        </div>
+        <div class="stat-box">
+          <h3>e-Sign</h3>
+          <p>Automated Legal Contracts</p>
+        </div>
+        <div class="stat-box">
+          <h3>&lt; 24 Hrs</h3>
+          <p>Instant Payment Release</p>
+        </div>
+        <div class="stat-box">
+          <h3>72 Hrs</h3>
+          <p>Fast-Track Dispute Resolution</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Core Trust Infrastructure</span>
+          <h2>Everything You Need to Get Paid With Dignity</h2>
+          <p>
+            Stop chasing late retainers or relying on verbal promises. MyCarePe automates legal
+            protection and payment security in one seamless workflow.
+          </p>
+        </div>
+
+        <div class="cards-grid">
+          <div class="feature-card">
+            <div class="icon-box">🛡️</div>
+            <h3>Milestone Escrow Vault</h3>
+            <p>
+              Clients deposit milestone funds into a neutral escrow vault before work begins. Funds
+              release instantly once deliverables are met.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="icon-box">✍️</div>
+            <h3>Digital Contracts &amp; e-Sign</h3>
+            <p>
+              Generate smart legal agreements tailored for medical, legal, and consulting work with
+              audit-trailed digital e-signatures in 60 seconds.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="icon-box">⚡</div>
+            <h3>Instant Payment Recovery</h3>
+            <p>
+              Automated reminders, smart late-fee triggers, and formal recovery workflows ensure
+              completed services never go uncompensated.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="icon-box">🏅</div>
+            <h3>Verifiable Trust Score</h3>
+            <p>
+              Both professionals and clients earn a transparent Trust Score based on on-time
+              approvals, contract compliance, and payout history.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="icon-box">⚖️</div>
+            <h3>Fast Dispute Resolution</h3>
+            <p>
+              In case of scope disagreement, evidence-backed arbitration reviews signed milestones
+              and settles claims fairly without years of court delays.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="icon-box">🩺</div>
+            <h3>Built for High-Trust Services</h3>
+            <p>
+              Designed specifically for doctors, specialist clinics, legal advisors, CAs, agencies,
+              and independent consultants.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works + Interactive Calculator -->
+    <section id="how-it-works" style="background: rgba(9, 14, 26, 0.45);">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">3-Step Protection</span>
+          <h2>How MyCarePe Protects Every Rupee</h2>
+          <p>Simple enough for a 2-minute consultation, strong enough for high-value retainers.</p>
+        </div>
+
+        <div class="how-grid">
+          <div class="steps-list">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <div>
+                <h4>Create &amp; e-Sign Digital Agreement</h4>
+                <p>
+                  Define scope, consultation hours, or deliverables. Both parties verify and sign
+                  with timestamped digital e-signatures.
+                </p>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <div>
+                <h4>Client Pre-Funds Milestone Escrow</h4>
+                <p>
+                  Before you invest your expertise, the client locks the agreed milestone amount in
+                  MyCarePe's protected escrow account.
+                </p>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <div>
+                <h4>Deliver Work &amp; Receive Instant Payout</h4>
+                <p>
+                  Submit proof of service or consultation completion. Funds settle directly to your
+                  bank account and boost your Trust Score.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Milestone Simulator -->
+          <div class="calculator-box">
+            <h3>Milestone Escrow Simulator</h3>
+            <p class="calc-sub">Enter your fee to preview how MyCarePe splits and secures it:</p>
+
+            <div class="form-group">
+              <label for="calcAmount">Total Contract / Consultation Fee (₹)</label>
+              <input
+                type="number"
+                id="calcAmount"
+                class="form-control"
+                value="50000"
+                min="1000"
+                oninput="updateCalc()"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="calcSplit">Milestone Structure</label>
+              <select id="calcSplit" class="form-control" onchange="updateCalc()">
+                <option value="50-50">50% Upfront Escrow + 50% On Completion</option>
+                <option value="30-40-30">30% Booking + 40% Mid-Review + 30% Final</option>
+                <option value="100">100% Pre-Funded Single Consultation Escrow</option>
+              </select>
+            </div>
+
+            <div id="calcResult" class="calc-result"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Who It's For -->
+    <section id="professionals">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Tailored Workflows</span>
+          <h2>Who Uses MyCarePe?</h2>
+          <p>Select your profession to see how MyCarePe safeguards your income and reputation.</p>
+        </div>
+
+        <div class="audience-tabs">
+          <button class="tab-btn active" onclick="switchTab(event, 'tab-doctors')">
+            🩺 Doctors &amp; Clinics
+          </button>
+          <button class="tab-btn" onclick="switchTab(event, 'tab-consultants')">
+            💼 Consultants &amp; Advisors
+          </button>
+          <button class="tab-btn" onclick="switchTab(event, 'tab-freelancers')">
+            💻 Freelancers &amp; Agencies
+          </button>
+        </div>
+
+        <div id="tab-doctors" class="tab-panel active">
+          <div>
+            <h3>Zero No-Shows &amp; Protected Treatment Plans</h3>
+            <p style="color: var(--text-muted);">
+              Healthcare specialists and clinics lose hours to unpaid follow-ups, disputed procedure
+              packages, and last-minute cancellations.
+            </p>
+            <ul>
+              <li><span class="check-icon">✓</span> <strong>Digital Consent + Fee Agreement</strong> signed before procedures.</li>
+              <li><span class="check-icon">✓</span> <strong>Stage-Wise Package Escrow</strong> for multi-visit treatments.</li>
+              <li><span class="check-icon">✓</span> <strong>Instant Recovery</strong> for overdue institutional/panel payouts.</li>
+            </ul>
+          </div>
+          <div class="panel-highlight">
+            <div style="font-size: 0.8rem; color: var(--emerald-light); font-weight: 600;">EXAMPLE WORKFLOW</div>
+            <h4 style="margin: 8px 0;">Specialty Surgery / Care Package</h4>
+            <p style="font-size: 0.86rem; color: var(--text-muted);">
+              Patient pre-funds consultation &amp; post-op care milestones in MyCarePe. Both doctor
+              and patient have complete transparency on every rupee.
+            </p>
+          </div>
+        </div>
+
+        <div id="tab-consultants" class="tab-panel">
+          <div>
+            <h3>Lock Retainers &amp; Eliminate Payment Delays</h3>
+            <p style="color: var(--text-muted);">
+              CAs, legal advisors, business coaches, and corporate consultants can enforce clean
+              retainer terms without awkward follow-up calls.
+            </p>
+            <ul>
+              <li><span class="check-icon">✓</span> <strong>Automated Monthly Retainer Locks</strong> via digital mandate.</li>
+              <li><span class="check-icon">✓</span> <strong>Client Trust Score Check</strong> before onboarding new clients.</li>
+              <li><span class="check-icon">✓</span> <strong>Evidence-Backed Agreements</strong> to prevent scope creep.</li>
+            </ul>
+          </div>
+          <div class="panel-highlight">
+            <div style="font-size: 0.8rem; color: var(--gold-light); font-weight: 600;">EXAMPLE WORKFLOW</div>
+            <h4 style="margin: 8px 0;">Quarterly Compliance Retainer</h4>
+            <p style="font-size: 0.86rem; color: var(--text-muted);">
+              Client signs engagement letter with e-Sign and funds Q1 milestone upfront. Advisor
+              delivers audit report and receives instant payout.
+            </p>
+          </div>
+        </div>
+
+        <div id="tab-freelancers" class="tab-panel">
+          <div>
+            <h3>Never Deliver Final Files Without Escrow Security</h3>
+            <p style="color: var(--text-muted);">
+              Developers, designers, and agencies get guaranteed payouts when clients verify
+              milestones—even for cross-city or remote projects.
+            </p>
+            <ul>
+              <li><span class="check-icon">✓</span> <strong>Proof-of-Delivery Vault</strong> links work directly to payout.</li>
+              <li><span class="check-icon">✓</span> <strong>Auto-Release Timer</strong> if client delays review past deadline.</li>
+              <li><span class="check-icon">✓</span> <strong>Fast Arbitration</strong> protects your time and intellectual property.</li>
+            </ul>
+          </div>
+          <div class="panel-highlight">
+            <div style="font-size: 0.8rem; color: var(--emerald-light); font-weight: 600;">EXAMPLE WORKFLOW</div>
+            <h4 style="margin: 8px 0;">Website &amp; Brand Launch Project</h4>
+            <p style="font-size: 0.86rem; color: var(--text-muted);">
+              Split into Design, Development, and Launch milestones. Each phase is funded in escrow
+              before you write a single line of code.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" style="background: rgba(9, 14, 26, 0.45);">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Questions Answered</span>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-wrap">
+          <div class="faq-item open">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              Are MyCarePe digital contracts and e-signatures legally valid?
+              <span>+</span>
+            </button>
+            <div class="faq-a">
+              Yes. Every contract generated on MyCarePe includes IP timestamps, identity
+              verification logs, and immutable audit trails compliant with digital contract
+              standards, making them legally enforceable.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              How does Milestone Escrow protect both the professional and the client?
+              <span>+</span>
+            </button>
+            <div class="faq-a">
+              The professional knows the money is already deposited and ready before starting work.
+              The client knows their funds are only released when the agreed milestone deliverables
+              are verified.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              What if a client ghosts after I complete the work?
+              <span>+</span>
+            </button>
+            <div class="faq-a">
+              With MyCarePe's pre-funded escrow and auto-release protection window, once you submit
+              verified proof of completion, if no valid dispute is raised within the review period,
+              the escrow releases automatically.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              How does Instant Payment Recovery work for overdue invoices?
+              <span>+</span>
+            </button>
+            <div class="faq-a">
+              For existing unpaid invoices, MyCarePe automates structured legal notices, payment
+              link reminders, and Trust Score impact alerts—motivating faster settlements without
+              damaging your professional time.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section>
+      <div class="container">
+        <div class="cta-banner">
+          <h2>Ready to Secure Your Next Consultation or Project?</h2>
+          <p>
+            Join professionals building verifiable trust and getting paid on time, every single
+            time with MyCarePe.
+          </p>
+          <button class="btn btn-primary" onclick="openModal('Create Escrow Contract')">
+            Get Early Access &amp; Protect Your Fee &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand">
+              <div class="brand-logo-wrap">
+                <img
+                  src="/mycarepe-removebg-preview.png"
+                  alt="MyCarePe"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                />
+                <svg style="display:none; width:22px; height:22px; color:#34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <div class="brand-text">MyCare<span>Pe</span></div>
+            </div>
+            <p class="footer-desc">
+              Leading trust infrastructure and milestone escrow platform for professional services,
+              doctors, and consultants.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Platform</h4>
+            <a href="#features">Milestone Escrow</a>
+            <a href="#features">Digital e-Contracts</a>
+            <a href="#how-it-works">Fee Simulator</a>
+            <a href="#professionals">For Doctors &amp; Advisors</a>
+          </div>
+
+          <div class="footer-col">
+            <h4>Connect</h4>
+            <a href="https://mycarepe.com/">mycarepe.com</a>
+            <a href="mailto:support@mycarepe.com">support@mycarepe.com</a>
+            <a href="#faq">Trust &amp; Dispute Policy</a>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>&copy; 2026 MyCarePe. All rights reserved.</span>
+          <span>Trust Infrastructure &amp; Instant Payment Recovery</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Interactive Modal -->
+    <div id="accessModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+
+        <div id="modalFormWrap">
+          <h3 id="modalTitle" style="font-size: 1.4rem; margin-bottom: 6px;">Create Escrow Contract</h3>
+          <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 18px;">
+            Enter your details to activate your MyCarePe Trust Profile &amp; contract link.
+          </p>
+
+          <form onsubmit="submitModalForm(event)">
+            <div class="form-group">
+              <label>Full Name / Clinic / Firm</label>
+              <input type="text" class="form-control" placeholder="e.g. Dr. Indrajit / Yora Consulting" required />
+            </div>
+            <div class="form-group">
+              <label>Profession</label>
+              <select class="form-control">
+                <option>Doctor / Healthcare Specialist</option>
+                <option>Consultant / Legal / CA</option>
+                <option>Freelancer / Agency</option>
+                <option>Other Professional Service</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Email or WhatsApp Number</label>
+              <input type="text" class="form-control" placeholder="name@mycarepe.com / +91..." required />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
+              Activate Trust Account &rarr;
+            </button>
+          </form>
+        </div>
+
+        <div id="modalSuccess" class="success-msg">
+          <div style="font-size: 2.6rem; margin-bottom: 10px;">🛡️</div>
+          <h3 style="margin-bottom: 8px;">Request Received!</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px;">
+            Your MyCarePe onboarding request has been registered. You can now draft protected
+            milestone contracts.
+          </p>
+          <button class="btn btn-outline" onclick="closeModal()">Back to MyCarePe</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile Menu
+      function toggleMobileMenu() {
+        document.getElementById('mobileMenu').classList.toggle('open');
+      }
+
+      // Hero Escrow Demo Toggle
+      let released = false;
+      function simulateRelease() {
+        const btn = document.getElementById('demoReleaseBtn');
+        const statusPill = document.getElementById('escrowStatusPill');
+        const row3 = document.getElementById('milestone3Row');
+        const status3 = document.getElementById('milestone3Status');
+
+        released = !released;
+        if (released) {
+          btn.textContent = '✓ ₹37,500 Released Instantly! (Reset Demo)';
+          btn.classList.add('released');
+          statusPill.textContent = '✓ 100% Completed';
+          row3.classList.add('done');
+          status3.textContent = '₹37,500 Paid Out ✓';
+          status3.style.color = 'var(--emerald-light)';
+        } else {
+          btn.textContent = '⚡ Demo: Approve & Instant Payout';
+          btn.classList.remove('released');
+          statusPill.textContent = '🔒 Escrow Funded';
+          row3.classList.remove('done');
+          status3.textContent = '₹37,500 Locked';
+          status3.style.color = 'var(--gold-light)';
+        }
+      }
+
+      // Milestone Calculator
+      function formatINR(num) {
+        return '₹' + Math.round(num).toLocaleString('en-IN');
+      }
+
+      function updateCalc() {
+        const amount = parseFloat(document.getElementById('calcAmount').value) || 0;
+        const split = document.getElementById('calcSplit').value;
+        const resultBox = document.getElementById('calcResult');
+
+        let html = '';
+        if (split === '50-50') {
+          html = `
+            <div class="calc-row"><span>Milestone 1 (50% Upfront Escrow)</span><strong>${formatINR(amount * 0.5)}</strong></div>
+            <div class="calc-row"><span>Milestone 2 (50% On Delivery)</span><strong>${formatINR(amount * 0.5)}</strong></div>
+            <div class="calc-row"><span>Total Escrow Protected</span><span>${formatINR(amount)}</span></div>
+          `;
+        } else if (split === '30-40-30') {
+          html = `
+            <div class="calc-row"><span>Milestone 1 (30% Booking Lock)</span><strong>${formatINR(amount * 0.3)}</strong></div>
+            <div class="calc-row"><span>Milestone 2 (40% Mid-Review)</span><strong>${formatINR(amount * 0.4)}</strong></div>
+            <div class="calc-row"><span>Milestone 3 (30% Final Payout)</span><strong>${formatINR(amount * 0.3)}</strong></div>
+            <div class="calc-row"><span>Total Escrow Protected</span><span>${formatINR(amount)}</span></div>
+          `;
+        } else {
+          html = `
+            <div class="calc-row"><span>Single Pre-Funded Consultation Lock</span><strong>${formatINR(amount)}</strong></div>
+            <div class="calc-row"><span>Total Escrow Protected</span><span>${formatINR(amount)}</span></div>
+          `;
+        }
+        resultBox.innerHTML = html;
+      }
+      updateCalc();
+
+      // Audience Tabs
+      function switchTab(e, tabId) {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+      }
+
+      // FAQ Accordion
+      function toggleFaq(btn) {
+        const item = btn.parentElement;
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach((i) => {
+          i.classList.remove('open');
+          i.querySelector('.faq-q span').textContent = '+';
+        });
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.querySelector('span').textContent = '−';
+        }
+      }
+
+      // Modal Controls
+      function openModal(title) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalFormWrap').style.display = 'block';
+        document.getElementById('modalSuccess').style.display = 'none';
+        document.getElementById('accessModal').classList.add('show');
+      }
+
+      function closeModal() {
+        document.getElementById('accessModal').classList.remove('show');
+      }
+
+      function submitModalForm(e) {
+        e.preventDefault();
+        document.getElementById('modalFormWrap').style.display = 'none';
+        document.getElementById('modalSuccess').style.display = 'block';
+      }
+    </script>
+  </body>
+</html>
